@@ -30,14 +30,17 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('[contact] submit fired', form);
     if (submitting) return;
     const result = schema.safeParse(form);
     if (!result.success) {
+      console.warn('[contact] validation failed', result.error.errors[0].message, form);
       toast.error(result.error.errors[0].message);
       return;
     }
     setSubmitting(true);
     try {
+      console.log('[contact] calling supabase function');
       const { data, error } = await supabase.functions.invoke('send-transactional-email', {
         body: {
           templateName: 'contact-notification',
@@ -50,6 +53,7 @@ export default function Contact() {
           },
         },
       });
+      console.log('[contact] supabase response', { data, error });
       if (error || (data && (data as any).error)) {
         throw new Error(error?.message || (data as any)?.error || 'Send failed');
       }
@@ -175,3 +179,4 @@ export default function Contact() {
     </div>
   );
 }
+
