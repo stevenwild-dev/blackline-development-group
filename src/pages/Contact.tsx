@@ -30,33 +30,27 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('[contact] submit fired', form);
     if (submitting) return;
     const result = schema.safeParse(form);
     if (!result.success) {
-      console.warn('[contact] validation failed', result.error.errors[0].message, form);
       toast.error(result.error.errors[0].message);
       return;
     }
     setSubmitting(true);
     try {
-      console.log('[contact] calling supabase function');
-      const { data, error } = await supabase.functions.invoke('send-transactional-email', {
-        body: {
-          templateName: 'contact-notification',
-          recipientEmail: COMPANY.email,
-          replyTo: form.email,
-          idempotencyKey: `contact-${form.email}-${Date.now()}`,
-          templateData: {
-            ...form,
-            submittedAt: new Date().toLocaleString('en-US', { timeZone: 'America/Chicago' }) + ' CT',
-          },
-        },
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
       });
-      console.log('[contact] supabase response', { data, error });
-      if (error || (data && (data as any).error)) {
-        throw new Error(error?.message || (data as any)?.error || 'Send failed');
+
+      const data = await response.json().catch(() => ({}));
+
+
+      if (!response.ok || data?.error) {
+        throw new Error(data?.error || 'Send failed');
       }
+
       toast.success('Thank you. A member of the Blackline team will be in touch.');
       setForm({ name: '', organization: '', email: '', phone: '', projectType: '', timeline: '', message: '' });
     } catch (err) {
