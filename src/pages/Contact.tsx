@@ -26,19 +26,11 @@ export default function Contact() {
     name: '', organization: '', email: '', phone: '',
     projectType: '', timeline: '', message: '',
   });
-  // Honeypot — bots fill hidden fields; humans don't.
-  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
-    if (website) {
-      // Silently pretend success for bots.
-      toast.success('Thank you. A member of the Blackline team will be in touch.');
-      setForm({ name: '', organization: '', email: '', phone: '', projectType: '', timeline: '', message: '' });
-      return;
-    }
     const result = schema.safeParse(form);
     if (!result.success) {
       toast.error(result.error.errors[0].message);
@@ -118,19 +110,6 @@ export default function Contact() {
               Request a capabilities statement, project discussion, or procurement documentation.
             </h2>
             <form onSubmit={handleSubmit} className="border border-border p-6 md:p-10 space-y-6 bg-background">
-              {/* Honeypot field — visually hidden, ignored by humans */}
-              <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
-                <label htmlFor="website">Website</label>
-                <input
-                  id="website"
-                  name="website"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                />
-              </div>
               <div className="grid sm:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label htmlFor="name">Name</Label>
